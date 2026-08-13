@@ -10,9 +10,9 @@ export class Store {
     this.filePath = filePath;
   }
 
-  async addTask(title: string): Promise<Task> {
+  async addTask(title: string, priority: number = 0): Promise<Task> {
     const tasks = await this.readTasks();
-    const task = createTask(title);
+    const task = createTask(title, priority);
     tasks.push(task);
     await this.writeTasks(tasks);
     return task;
@@ -45,6 +45,19 @@ export class Store {
 
     tasks.splice(index, 1);
     await this.writeTasks(tasks);
+  }
+
+  async updatePriority(taskId: string, priority: number): Promise<Task> {
+    const tasks = await this.readTasks();
+    const task = tasks.find(t => t.id === taskId);
+    
+    if (!task) {
+      throw new Error(`Task with id ${taskId} not found`);
+    }
+
+    task.priority = priority;
+    await this.writeTasks(tasks);
+    return task;
   }
 
   private async readTasks(): Promise<Task[]> {

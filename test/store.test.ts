@@ -89,4 +89,50 @@ describe('Store', () => {
     const tasks = await store.getTasks();
     expect(tasks).toEqual([]);
   });
+
+  it('should set priority on task creation', async () => {
+    const task = await store.addTask('High priority task', 5);
+    expect(task.priority).toBe(5);
+  });
+
+  it('should set default priority to 0 if not provided', async () => {
+    const task = await store.addTask('Default priority task');
+    expect(task.priority).toBe(0);
+  });
+
+  it('should update task priority', async () => {
+    const addedTask = await store.addTask('Task with priority');
+    const updatedTask = await store.updatePriority(addedTask.id, 3);
+    expect(updatedTask.priority).toBe(3);
+  });
+
+  it('should persist priority to JSON file', async () => {
+    const task = await store.addTask('Persist priority', 7);
+    
+    // Create new store instance reading same file
+    const store2 = new Store(testStorePath);
+    const tasks = await store2.getTasks();
+    
+    expect(tasks).toHaveLength(1);
+    expect(tasks[0].id).toBe(task.id);
+    expect(tasks[0].priority).toBe(7);
+  });
+
+  it('should persist updated priority to JSON file', async () => {
+    const task = await store.addTask('Update priority test', 1);
+    await store.updatePriority(task.id, 9);
+    
+    // Create new store instance reading same file
+    const store2 = new Store(testStorePath);
+    const tasks = await store2.getTasks();
+    
+    expect(tasks).toHaveLength(1);
+    expect(tasks[0].priority).toBe(9);
+  });
+
+  it('should throw error when updating priority for non-existent task', async () => {
+    await expect(store.updatePriority('non-existent-id', 5)).rejects.toThrow(
+      'Task with id non-existent-id not found'
+    );
+  });
 });
