@@ -131,8 +131,40 @@ describe('Store', () => {
   });
 
   it('should throw error when updating priority for non-existent task', async () => {
-    await expect(store.updatePriority('non-existent-id', 5)).rejects.toThrow(
+    await expect(store.updatePriority('non-existent-id', 'high')).rejects.toThrow(
       'Task with id non-existent-id not found'
     );
+  });
+
+  it('priorité par défaut', async () => {
+    const task = await store.addTask('Task without priority');
+    expect(task.priority).toBe('medium');
+
+    // Verify persistence
+    const tasks = await store.getTasks();
+    const persistedTask = tasks.find(t => t.id === task.id);
+    expect(persistedTask?.priority).toBe('medium');
+  });
+
+  it('tâche sans champ priorité', async () => {
+    // Simulate a task from Lot 1 without priority field
+    const store2 = new Store(testStorePath);
+    const oldTaskData = [
+      {
+        id: 'test-id-123',
+        title: 'Old task',
+        completed: false,
+        createdAt: new Date().toISOString()
+        // Note: priority field is intentionally missing
+      }
+    ];
+    
+    await fs.writeFile(testStorePath, JSON.stringify(oldTaskData, null, 2), 'utf-8');
+    
+    // Read the task back - it should have priority 'medium' due to backward compatibility
+    const tasks = await store2.getTasks();
+    expect(tasks).toHaveLength(1);
+    expect(tasks[0].priority).toBe('medium');
+    expect(tasks[0].title).toBe('Old task');
   });
 });
