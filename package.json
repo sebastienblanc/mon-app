@@ -10,7 +10,11 @@
   "scripts": {
     "build": "tsc",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "fastify": "^4.29.1"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
