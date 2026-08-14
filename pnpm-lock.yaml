@@ -1,0 +1,25 @@
+lockfileVersion: 5.4
+
+specifiers:
+  '@types/node': ^22.0.0
+  fastify: ^4.29.1
+  typescript: ^5.5.0
+  vitest: ^2.0.0
+
+dependencies:
+  fastify: 4.29.1
+
+devDependencies:
+  '@types/node': 22.0.0
+  typescript: 5.5.4
+  vitest: 2.0.5
+
+packages:
+  /@types/node@22.0.0:
+    resolution: {integrity: sha512-VT7trWQV54ALL73que1QWaIEkUQ6Mvclubs+WoENER7/Q8H/ypw9/cpy5XzUjkRQvguard9YntS235U8dpi+v9A==}
+  /fastify@4.29.1:
+    resolution: {integrity: sha512-8Mv+lPq5mKeMQGnzKHm7ijTLxfHv1g7OXM02yxLsj6j70UYt8E3b4yGNsJUXppPT6s7Q9uGDUdLBK7CrZOGJpg==}
+  /typescript@5.5.4:
+    resolution: {integrity: sha512-Mtq29sKDAereILF6HeNBWMRoO3SMhgQAwLNK+EJPY+6zJqNTRLokikeFML6s8DSMucfTuchzsKrWBQpgygCA19A==}
+  /vitest@2.0.5:
+    resolution: {integrity: sha512-pyJQqc5V52nulKICaIksKRCAx+MzIKyhb2MfSP2mPnpDQ57B5zLX5yUxY1D4i34NR16jtoVMYIk3NXm8ZB9EkQ==}
