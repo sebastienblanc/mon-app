@@ -91,23 +91,23 @@ describe('Store', () => {
   });
 
   it('should set priority on task creation', async () => {
-    const task = await store.addTask('High priority task', 5);
-    expect(task.priority).toBe(5);
+    const task = await store.addTask('High priority task', 'high');
+    expect(task.priority).toBe('high');
   });
 
-  it('should set default priority to 0 if not provided', async () => {
+  it('should set default priority to medium if not provided', async () => {
     const task = await store.addTask('Default priority task');
-    expect(task.priority).toBe(0);
+    expect(task.priority).toBe('medium');
   });
 
   it('should update task priority', async () => {
     const addedTask = await store.addTask('Task with priority');
-    const updatedTask = await store.updatePriority(addedTask.id, 3);
-    expect(updatedTask.priority).toBe(3);
+    const updatedTask = await store.updatePriority(addedTask.id, 'high');
+    expect(updatedTask.priority).toBe('high');
   });
 
   it('should persist priority to JSON file', async () => {
-    const task = await store.addTask('Persist priority', 7);
+    const task = await store.addTask('Persist priority', 'low');
     
     // Create new store instance reading same file
     const store2 = new Store(testStorePath);
@@ -115,19 +115,19 @@ describe('Store', () => {
     
     expect(tasks).toHaveLength(1);
     expect(tasks[0].id).toBe(task.id);
-    expect(tasks[0].priority).toBe(7);
+    expect(tasks[0].priority).toBe('low');
   });
 
   it('should persist updated priority to JSON file', async () => {
-    const task = await store.addTask('Update priority test', 1);
-    await store.updatePriority(task.id, 9);
+    const task = await store.addTask('Update priority test', 'low');
+    await store.updatePriority(task.id, 'high');
     
     // Create new store instance reading same file
     const store2 = new Store(testStorePath);
     const tasks = await store2.getTasks();
     
     expect(tasks).toHaveLength(1);
-    expect(tasks[0].priority).toBe(9);
+    expect(tasks[0].priority).toBe('high');
   });
 
   it('should throw error when updating priority for non-existent task', async () => {
