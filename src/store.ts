@@ -1,5 +1,5 @@
 import { promises as fs } from 'fs';
-import { Task, createTask } from './task';
+import { Task, Priority, createTask } from './task';
 
 const DEFAULT_STORE_PATH = './tasks.json';
 
@@ -10,9 +10,9 @@ export class Store {
     this.filePath = filePath;
   }
 
-  async addTask(title: string): Promise<Task> {
+  async addTask(title: string, priority: Priority = 'medium'): Promise<Task> {
     const tasks = await this.readTasks();
-    const task = createTask(title);
+    const task = createTask(title, priority);
     tasks.push(task);
     await this.writeTasks(tasks);
     return task;
@@ -47,11 +47,32 @@ export class Store {
     await this.writeTasks(tasks);
   }
 
+  async updatePriority(taskId: string, priority: Priority): Promise<Task> {
+    const tasks = await this.readTasks();
+    const task = tasks.find(t => t.id === taskId);
+    
+    if (!task) {
+      throw new Error(`Task with id ${taskId} not found`);
+    }
+
+    task.priority = priority;
+    await this.writeTasks(tasks);
+    return task;
+  }
+
   private async readTasks(): Promise<Task[]> {
     try {
       const content = await fs.readFile(this.filePath, 'utf-8');
-      const tasks = JSON.parse(content) as Task[];
-      return Array.isArray(tasks) ? tasks : [];
+      const rawTasks = JSON.parse(content);
+      if (!Array.isArray(rawTasks)) {
+        return [];
+      }
+      // Ensure backward compatibility: tasks without priority field default to 'medium'
+      const tasks = rawTasks.map((task: any) => ({
+        ...task,
+        priority: task.priority ?? 'medium'
+      })) as Task[];
+      return tasks;
     } catch (error) {
       // File doesn't exist or is corrupted, return empty array
       if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {

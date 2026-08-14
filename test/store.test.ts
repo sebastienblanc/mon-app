@@ -89,4 +89,82 @@ describe('Store', () => {
     const tasks = await store.getTasks();
     expect(tasks).toEqual([]);
   });
+
+  it('should set priority on task creation', async () => {
+    const task = await store.addTask('High priority task', 'high');
+    expect(task.priority).toBe('high');
+  });
+
+  it('should set default priority to medium if not provided', async () => {
+    const task = await store.addTask('Default priority task');
+    expect(task.priority).toBe('medium');
+  });
+
+  it('should update task priority', async () => {
+    const addedTask = await store.addTask('Task with priority');
+    const updatedTask = await store.updatePriority(addedTask.id, 'high');
+    expect(updatedTask.priority).toBe('high');
+  });
+
+  it('should persist priority to JSON file', async () => {
+    const task = await store.addTask('Persist priority', 'low');
+    
+    // Create new store instance reading same file
+    const store2 = new Store(testStorePath);
+    const tasks = await store2.getTasks();
+    
+    expect(tasks).toHaveLength(1);
+    expect(tasks[0].id).toBe(task.id);
+    expect(tasks[0].priority).toBe('low');
+  });
+
+  it('should persist updated priority to JSON file', async () => {
+    const task = await store.addTask('Update priority test', 'low');
+    await store.updatePriority(task.id, 'high');
+    
+    // Create new store instance reading same file
+    const store2 = new Store(testStorePath);
+    const tasks = await store2.getTasks();
+    
+    expect(tasks).toHaveLength(1);
+    expect(tasks[0].priority).toBe('high');
+  });
+
+  it('should throw error when updating priority for non-existent task', async () => {
+    await expect(store.updatePriority('non-existent-id', 'high')).rejects.toThrow(
+      'Task with id non-existent-id not found'
+    );
+  });
+
+  it('priorité par défaut', async () => {
+    const task = await store.addTask('Task without priority');
+    expect(task.priority).toBe('medium');
+
+    // Verify persistence
+    const tasks = await store.getTasks();
+    const persistedTask = tasks.find(t => t.id === task.id);
+    expect(persistedTask?.priority).toBe('medium');
+  });
+
+  it('tâche sans champ priorité', async () => {
+    // Simulate a task from Lot 1 without priority field
+    const store2 = new Store(testStorePath);
+    const oldTaskData = [
+      {
+        id: 'test-id-123',
+        title: 'Old task',
+        completed: false,
+        createdAt: new Date().toISOString()
+        // Note: priority field is intentionally missing
+      }
+    ];
+    
+    await fs.writeFile(testStorePath, JSON.stringify(oldTaskData, null, 2), 'utf-8');
+    
+    // Read the task back - it should have priority 'medium' due to backward compatibility
+    const tasks = await store2.getTasks();
+    expect(tasks).toHaveLength(1);
+    expect(tasks[0].priority).toBe('medium');
+    expect(tasks[0].title).toBe('Old task');
+  });
 });
