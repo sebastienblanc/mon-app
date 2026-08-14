@@ -60,6 +60,29 @@ export class Store {
     return task;
   }
 
+  async patchTask(taskId: string, patch: Partial<Omit<Task, 'id' | 'createdAt'>>): Promise<Task> {
+    const tasks = await this.readTasks();
+    const task = tasks.find(t => t.id === taskId);
+    
+    if (!task) {
+      throw new Error(`Task with id ${taskId} not found`);
+    }
+
+    // Apply partial patch to task
+    if (patch.title !== undefined) {
+      task.title = patch.title;
+    }
+    if (patch.completed !== undefined) {
+      task.completed = patch.completed;
+    }
+    if (patch.priority !== undefined) {
+      task.priority = patch.priority;
+    }
+
+    await this.writeTasks(tasks);
+    return task;
+  }
+
   private async readTasks(): Promise<Task[]> {
     try {
       const content = await fs.readFile(this.filePath, 'utf-8');
