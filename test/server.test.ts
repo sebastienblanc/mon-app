@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { createServer } from '../src/server';
+import { createServer } from '../src/server.js';
 import { promises as fs } from 'fs';
 import { join } from 'path';
 
