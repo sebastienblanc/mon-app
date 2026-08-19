@@ -1,6 +1,6 @@
 import Fastify from 'fastify';
-import { Store } from './store';
-import { Task, Priority } from './task';
+import { Store } from './store.js';
+import { Task, Priority } from './task.js';
 
 export function createServer(storeFilePath: string = './tasks.json') {
   const fastify = Fastify({

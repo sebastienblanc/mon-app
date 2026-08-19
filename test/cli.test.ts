@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { parseArgs, executeCommand } from '../src/cli';
-import { Store } from '../src/store';
+import { parseArgs, executeCommand } from '../src/cli.js';
+import { Store } from '../src/store.js';
 import { promises as fs } from 'fs';
 import { join } from 'path';
 

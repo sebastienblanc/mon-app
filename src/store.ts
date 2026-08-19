@@ -1,5 +1,5 @@
 import { promises as fs } from 'fs';
-import { Task, Priority, createTask } from './task';
+import { Task, Priority, createTask } from './task.js';
 
 const DEFAULT_STORE_PATH = './tasks.json';
 

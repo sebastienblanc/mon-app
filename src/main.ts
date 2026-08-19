@@ -1,4 +1,4 @@
-import { createServer } from './server';
+import { createServer } from './server.js';
 
 const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
 const STORE_PATH = process.env.STORE_PATH || './tasks.json';
