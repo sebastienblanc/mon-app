@@ -78,7 +78,7 @@ Deux variables d'environnement le règlent :
 | Variable | Défaut | Rôle |
 |---|---|---|
 | `PORT` | `3000` | le port d'écoute |
-| `STORE_PATH` | `./tasks.json` | le fichier de tâches |
+| `STORE_PATH` | `./tasks.json` | le fichier de tâches — **lu aussi par la CLI**, pour que les deux partagent leurs tâches |
 
 ```bash
 PORT=8080 STORE_PATH=/tmp/mes-taches.json pnpm start
@@ -176,7 +176,13 @@ Tout refus rend un corps JSON d'une seule clé :
 
 ## Stockage
 
-Les tâches sont sauvegardées dans un fichier `tasks.json` au format JSON dans le répertoire courant. Ce fichier est créé automatiquement à la première tâche ajoutée.
+Les tâches sont sauvegardées dans un fichier JSON, `./tasks.json` par défaut. La variable
+d'environnement `STORE_PATH` déplace ce fichier, et **la CLI comme l'interface REST la lisent** :
+
+```bash
+STORE_PATH=/tmp/mes-taches.json node dist/cli.js add "Ranger le bureau"
+STORE_PATH=/tmp/mes-taches.json pnpm start     # le serveur voit la même tâche
+```
 
 ## Tests
 

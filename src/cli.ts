@@ -1,3 +1,4 @@
+import { pathToFileURL } from 'node:url';
 import { Store } from './store.js';
 
 export interface CliCommand {
@@ -113,4 +114,22 @@ export async function runCli(args: string[], storeFilePath: string = './tasks.js
     console.error(`Error: ${message}`);
     process.exit(1);
   }
+}
+
+// LE POINT D'ENTRÉE. Sans cet appel, `node dist/cli.js add "…"` chargeait le module, définissait
+// ses fonctions et sortait en 0 sans rien faire — la CLI n'a jamais tourné depuis son dist/.
+//
+// La garde est l'équivalent ESM de `require.main === module` : on ne lance `runCli` que si CE
+// module est le script que node a démarré. Elle est indispensable, et pas décorative — un
+// `runCli(process.argv)` nu s'exécuterait à l'IMPORT, donc pendant `test/cli.test.ts`, qui importe
+// `parseArgs` et `executeCommand` : la suite mourrait sur l'usage et son `process.exit(1)`.
+if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  // STORE_PATH est lu ici comme main.ts le lit déjà : sans cela, la CLI resterait clouée à
+  // ./tasks.json pendant que le serveur suivrait la variable, et les deux cesseraient de
+  // partager leurs tâches. Le défaut ne change pas.
+  runCli(process.argv, process.env.STORE_PATH || './tasks.json').catch((erreur: unknown) => {
+    // Un rejet non rattrapé sortirait une trace de pile ; on nomme l'échec comme le fait runCli.
+    console.error(`Error: ${erreur instanceof Error ? erreur.message : String(erreur)}`);
+    process.exit(1);
+  });
 }
